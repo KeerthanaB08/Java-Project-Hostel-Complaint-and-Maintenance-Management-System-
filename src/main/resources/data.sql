@@ -1,0 +1,2 @@
+-- Staff accounts and admin are seeded programmatically by DataInitializer.java
+-- This file is intentionally left empty to avoid duplicate inserts.

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login – Hostel Complaint Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-wrapper">
+        <div class="auth-card">
+
+            <div class="auth-header">
+                <div class="auth-logo">🏠</div>
+                <h1>Hostel Complaint<br />Management System</h1>
+                <p class="auth-subtitle">Sign in to your account</p>
+            </div>
+
+            <div th:if="${param.logout}" class="alert alert-success">
+                You have been logged out successfully.
+            </div>
+
+            <div th:if="${param.error}" class="alert alert-danger">
+                Invalid credentials. Please check your ID and password.
+            </div>
+
+            <div th:if="${param.session}" class="alert alert-warning">
+                Your session has expired. Please log in again.
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <form th:action="@{/login}" method="post" class="auth-form" id="loginForm"
+                onsubmit="return combineLoginKey();">
+
+                <!-- Role selection -->
+                <div class="form-group">
+                    <label for="loginRole">Login As</label>
+                    <select id="loginRole" class="form-control" onchange="updateLoginFields()" required>
+                        <option value="STUDENT">🎓 Student</option>
+                        <option value="STAFF">🔧 Staff</option>
+                        <option value="WARDEN">🛡️ Warden</option>
+                        <option value="ADMIN">⚙️ Admin</option>
+                    </select>
+                </div>
+
+                <!-- Warden Hostel -->
+                <div class="form-group" id="wardenHostelGroup" style="display:none;">
+                    <label for="wardenHostel">Select Your Hostel</label>
+                    <select id="wardenHostel" name="wardenHostel" class="form-control">
+                        <option value="">-- Select Hostel --</option>
+                        <option value="Janakiammal">Janakiammal</option>
+                        <option value="Immaculate Mary">Immaculate Mary</option>
+                        <option value="Rosary">Rosary</option>
+                        <option value="Mother Teresa">Mother Teresa</option>
+                    </select>
+                </div>
+
+                <!-- Warden Floor -->
+                <div class="form-group" id="wardenFloorGroup" style="display:none;">
+                    <label for="wardenFloor">Select Your Floor</label>
+                    <select id="wardenFloor" class="form-control" onchange="updateWardenId()">
+                        <option value="">-- Select Floor --</option>
+                        <option value="WARDEN00">Ground Floor</option>
+                        <option value="WARDEN01">First Floor</option>
+                        <option value="WARDEN02">Second Floor</option>
+                    </select>
+                </div>
+
+                <!-- Warden Name -->
+                <div class="form-group" id="wardenNameGroup" style="display:none;">
+                    <label for="wardenName">Warden Name</label>
+                    <input type="text" id="wardenName" class="form-control" placeholder="Enter your name"
+                        autocomplete="name" />
+                </div>
+
+                <!-- Login ID -->
+                <div class="form-group">
+                    <label for="loginName" id="loginNameLabel">
+                        Student Register Number
+                    </label>
+                    <input type="text" id="loginName" class="form-control" placeholder="Enter your register number"
+                        autocomplete="username" required />
+                    <small class="form-hint" id="loginHint">
+                        Login using your college register number.
+                    </small>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-icon-wrap">
+                        <input type="password" id="password" name="password" class="form-control"
+                            placeholder="Enter your password" autocomplete="current-password" required />
+                        <span class="toggle-password" onclick="togglePassword('password', this)">👁</span>
+                    </div>
+                    <small class="form-hint" id="passwordHint">
+                        Enter your student password.
+                    </small>
+                </div>
+
+                <!-- Hidden login fields -->
+                <input type="hidden" id="username" name="username" />
+                <input type="hidden" id="wardenNameValue" name="wardenName" />
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    Sign In
+                </button>
+
+            </form>
+
+            <div class="auth-footer">
+                <p>
+                    Student registration?
+                    <a th:href="@{/register}">Register here</a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <script th:src="@{/js/app.js}"></script>
+
+    <script>
+
+        function updateLoginFields() {
+
+            const role = document.getElementById("loginRole").value;
+
+            const loginName = document.getElementById("loginName");
+            const label = document.getElementById("loginNameLabel");
+            const hint = document.getElementById("loginHint");
+            const passwordHint = document.getElementById("passwordHint");
+            const password = document.getElementById("password");
+
+            const hostelGroup = document.getElementById("wardenHostelGroup");
+            const hostelSelect = document.getElementById("wardenHostel");
+
+            const floorGroup = document.getElementById("wardenFloorGroup");
+            const floorSelect = document.getElementById("wardenFloor");
+
+            const wardenNameGroup = document.getElementById("wardenNameGroup");
+            const wardenName = document.getElementById("wardenName");
+
+            loginName.readOnly = false;
+            loginName.value = "";
+            password.value = "";
+
+            hostelSelect.value = "";
+            floorSelect.value = "";
+            wardenName.value = "";
+
+            hostelSelect.required = false;
+            floorSelect.required = false;
+            wardenName.required = false;
+
+            hostelGroup.style.display = "none";
+            floorGroup.style.display = "none";
+            wardenNameGroup.style.display = "none";
+
+            if (role === "STUDENT") {
+
+                label.textContent = "Student Register Number";
+                loginName.placeholder = "Enter your register number";
+                hint.textContent = "Login using your college register number.";
+                passwordHint.textContent = "Enter your registered student password.";
+                password.placeholder = "Enter your password";
+
+            } else if (role === "STAFF") {
+
+                label.textContent = "Staff ID";
+                loginName.placeholder = "Example: ELEC01";
+                hint.textContent = "Enter your department Staff ID.";
+                passwordHint.textContent = "Common password for all staff: staff01";
+                password.placeholder = "Enter staff01";
+
+            } else if (role === "WARDEN") {
+
+                hostelGroup.style.display = "block";
+                floorGroup.style.display = "block";
+                wardenNameGroup.style.display = "block";
+
+                hostelSelect.required = true;
+                floorSelect.required = true;
+                wardenName.required = true;
+
+                label.textContent = "Warden Login ID";
+                loginName.placeholder = "Select your floor";
+                loginName.readOnly = true;
+
+                hint.textContent = "Login ID will be selected automatically.";
+                passwordHint.textContent = "Your password is the same as your Warden ID.";
+                password.placeholder = "Select your floor";
+
+            } else if (role === "ADMIN") {
+
+                label.textContent = "Admin ID";
+                loginName.value = "ADMIN01";
+                loginName.readOnly = true;
+
+                hint.textContent = "Default administrator account.";
+                passwordHint.textContent = "Default admin password: admin01";
+                password.placeholder = "Enter admin01";
+            }
+        }
+
+        function updateWardenId() {
+
+            const selectedId = document.getElementById("wardenFloor").value;
+
+            document.getElementById("loginName").value = selectedId;
+            document.getElementById("password").value = selectedId;
+        }
+
+        function combineLoginKey() {
+
+            const role = document.getElementById("loginRole").value;
+
+            const loginName = document.getElementById("loginName").value.trim();
+            const wardenName = document.getElementById("wardenName").value.trim();
+
+            if (role === "WARDEN") {
+
+                const hostel = document.getElementById("wardenHostel").value;
+                const floor = document.getElementById("wardenFloor").value;
+
+                if (hostel === "") {
+                    alert("Please select your hostel.");
+                    return false;
+                }
+
+                if (floor === "") {
+                    alert("Please select your floor.");
+                    return false;
+                }
+
+                if (wardenName === "") {
+                    alert("Please enter your name.");
+                    return false;
+                }
+
+                document.getElementById("wardenNameValue").value = wardenName;
+            }
+
+            if (loginName === "") {
+                alert("Please enter your login ID.");
+                return false;
+            }
+
+            document.getElementById("username").value = role + "|" + loginName;
+
+            return true;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            updateLoginFields();
+        });
+
+    </script>
+
+</body>
+
+</html>

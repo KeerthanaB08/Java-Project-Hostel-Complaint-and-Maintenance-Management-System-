@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Student Dashboard – Hostel Complaint Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="navbar-brand">🏠 Hostel Complaint Management</div>
+    <div class="navbar-info">
+        <span class="navbar-user">👤 <span th:text="${student.studentName}"></span></span>
+        <span class="navbar-role badge-student">Student</span>
+        <a th:href="@{/logout}" class="btn btn-sm btn-outline">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Flash messages -->
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}"   class="alert alert-danger"  th:text="${error}"></div>
+
+    <!-- Student Profile Card -->
+    <div class="profile-card">
+        <div class="profile-avatar">👤</div>
+        <div class="profile-info">
+            <h2 th:text="${student.studentName}">Student Name</h2>
+            <div class="profile-details">
+                <div class="profile-item">
+                    <span class="profile-label">Student ID</span>
+                    <span class="profile-value" th:text="${student.registerNumber}"></span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-label">Room Number</span>
+                    <span class="profile-value" th:text="${student.roomNumber}"></span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-label">Total Complaints</span>
+                    <span class="profile-value" th:text="${#lists.size(complaints)}"></span>
+                </div>
+            </div>
+        </div>
+        <a th:href="@{/student/complaint/submit}" class="btn btn-primary">+ Submit New Complaint</a>
+    </div>
+
+    <!-- My Complaints -->
+    <div class="section-header">
+        <h3>My Complaints</h3>
+    </div>
+
+    <!-- No complaints -->
+    <div th:if="${#lists.isEmpty(complaints)}" class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h4>No complaints yet</h4>
+        <p>Submit a complaint and track its status here.</p>
+        <a th:href="@{/student/complaint/submit}" class="btn btn-primary">Submit Complaint</a>
+    </div>
+
+    <!-- Complaints list -->
+    <div th:unless="${#lists.isEmpty(complaints)}" class="complaints-grid">
+        <div th:each="c : ${complaints}" class="complaint-card">
+            <div class="complaint-card-header">
+                <span class="complaint-category" th:text="${c.category}"></span>
+                <span class="complaint-priority"
+                      th:classappend="${c.priority == 'High'} ? 'priority-high' : (${c.priority == 'Medium'} ? 'priority-medium' : 'priority-low')"
+                      th:text="${c.priority}"></span>
+            </div>
+            <div class="complaint-card-body">
+                <p class="complaint-desc" th:text="${c.description}"></p>
+                <div class="complaint-meta">
+                    <span>🕐 <span th:text="${#temporals.format(c.submittedAt, 'dd MMM yyyy, hh:mm a')}"></span></span>
+                </div>
+            </div>
+            <div class="complaint-card-footer">
+                <div class="complaint-status-wrap">
+                    <span class="status-label">Status:</span>
+                    <span class="status-badge"
+                          th:classappend="${c.status == 'Resolved'} ? 'status-resolved' : (${c.status == 'In Progress'} ? 'status-inprogress' : 'status-assigned')"
+                          th:text="${c.status}"></span>
+                </div>
+                <div class="complaint-assigned">
+                    <span class="assigned-label">Assigned to:</span>
+                    <span th:text="${c.assignedStaff.staffName}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

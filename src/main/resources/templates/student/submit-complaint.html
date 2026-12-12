@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Submit Complaint – Hostel Complaint Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-brand">🏠 Hostel Complaint Management</div>
+    <div class="navbar-info">
+        <a th:href="@{/student/dashboard}" class="btn btn-sm btn-outline">← Dashboard</a>
+        <a th:href="@{/logout}" class="btn btn-sm btn-outline">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="form-card">
+        <div class="form-card-header">
+            <h2>📝 Submit a Complaint</h2>
+            <p>Your name, student ID and room number are automatically attached from your account.</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <form th:action="@{/student/complaint/submit}" th:object="${complaint}"
+              method="post" class="auth-form" novalidate>
+
+            <!-- Category -->
+            <div class="form-group">
+                <label for="category">Complaint Category <span class="required">*</span></label>
+                <select id="category" th:field="*{category}" class="form-control" required>
+                    <option value="">-- Select Category --</option>
+                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"></option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('category')}"
+                      th:errors="*{category}"></span>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label for="description">Complaint Description <span class="required">*</span></label>
+                <textarea id="description" th:field="*{description}" class="form-control textarea-lg"
+                          placeholder="Describe your complaint in detail (minimum 10 characters)..."
+                          rows="5" required></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('description')}"
+                      th:errors="*{description}"></span>
+            </div>
+
+            <!-- Priority -->
+            <div class="form-group">
+                <label>Priority <span class="required">*</span></label>
+                <div class="priority-options">
+                    <label th:each="p : ${priorities}" class="priority-option">
+                        <input type="radio" th:field="*{priority}" th:value="${p}"/>
+                        <span th:text="${p}"
+                              th:classappend="${p == 'High'} ? 'priority-high' : (${p == 'Medium'} ? 'priority-medium' : 'priority-low')"></span>
+                    </label>
+                </div>
+                <span class="field-error" th:if="${#fields.hasErrors('priority')}"
+                      th:errors="*{priority}"></span>
+            </div>
+
+            <div class="info-box">
+                <p>🔒 Your complaint will be automatically assigned to the appropriate maintenance staff based on the selected category.</p>
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/student/dashboard}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary">Submit Complaint</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

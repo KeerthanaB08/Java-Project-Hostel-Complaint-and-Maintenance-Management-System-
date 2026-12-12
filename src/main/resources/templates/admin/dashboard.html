@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard – Hostel Complaint Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">🏠 Hostel Complaint Management</div>
+        <div class="navbar-info">
+            <span class="navbar-user">
+                ⚙️ <span th:text="${admin != null ? admin.adminName : 'Admin'}">Admin</span>
+            </span>
+            <span class="navbar-role badge-admin">Admin</span>
+            <a th:href="@{/logout}" class="btn btn-sm btn-outline">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="page-title">
+            <h2>Admin Dashboard</h2>
+            <p>Manage users, staff, wardens and monitor all complaints.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card stat-total">
+                <div class="stat-icon">📋</div>
+                <div class="stat-value" th:text="${totalComplaints}">0</div>
+                <div class="stat-label">Total Complaints</div>
+            </div>
+            <div class="stat-card stat-assigned">
+                <div class="stat-icon">📌</div>
+                <div class="stat-value" th:text="${assignedCount}">0</div>
+                <div class="stat-label">Assigned</div>
+            </div>
+            <div class="stat-card stat-inprogress">
+                <div class="stat-icon">⚙️</div>
+                <div class="stat-value" th:text="${inProgressCount}">0</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card stat-resolved">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" th:text="${resolvedCount}">0</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+            <div class="stat-card stat-students">
+                <div class="stat-icon">🎓</div>
+                <div class="stat-value" th:text="${totalStudents}">0</div>
+                <div class="stat-label">Students</div>
+            </div>
+            <div class="stat-card stat-staffcount">
+                <div class="stat-icon">🔧</div>
+                <div class="stat-value" th:text="${totalStaff}">0</div>
+                <div class="stat-label">Staff</div>
+            </div>
+            <div class="stat-card stat-wardencount">
+                <div class="stat-icon">🛡️</div>
+                <div class="stat-value" th:text="${totalWardens}">0</div>
+                <div class="stat-label">Wardens</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-bar">
+            <button class="tab-btn tab-active" onclick="showTab('admin-complaints', this)">All Complaints</button>
+            <button class="tab-btn" onclick="showTab('admin-students', this)">Students</button>
+            <button class="tab-btn" onclick="showTab('admin-staff', this)">Staff</button>
+            <button class="tab-btn" onclick="showTab('admin-wardens', this)">Wardens</button>
+            <button class="tab-btn" onclick="showTab('admin-account', this)">Admin Account</button>
+        </div>
+
+        <!-- Complaints -->
+        <div id="admin-complaints" class="tab-panel">
+            <div th:if="${#lists.isEmpty(complaints)}" class="empty-state">
+                <p>No complaints submitted yet.</p>
+            </div>
+            <div th:unless="${#lists.isEmpty(complaints)}" class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student</th>
+                            <th>ID</th>
+                            <th>Hostel</th>
+                            <th>Floor</th>
+                            <th>Room</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Priority</th>
+                            <th>Assigned Staff</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c, stat : ${complaints}">
+                            <td th:text="${stat.count}"></td>
+                            <td th:text="${c.student.studentName}"></td>
+                            <td th:text="${c.student.registerNumber}"></td>
+                            <td th:text="${c.student.hostel}"></td>
+                            <td th:text="${c.student.floor}"></td>
+                            <td th:text="${c.student.roomNumber}"></td>
+                            <td><span class="badge-category" th:text="${c.category}"></span></td>
+                            <td class="desc-cell" th:text="${c.description}"></td>
+                            <td>
+                                <span class="complaint-priority"
+                                    th:classappend="${c.priority == 'High'} ? 'priority-high' : (${c.priority == 'Medium'} ? 'priority-medium' : 'priority-low')"
+                                    th:text="${c.priority}"></span>
+                            </td>
+                            <td th:text="${c.assignedStaff != null ? c.assignedStaff.staffName : '—'}"></td>
+                            <td>
+                                <span class="status-badge"
+                                    th:classappend="${c.status == 'Resolved'} ? 'status-resolved' : (${c.status == 'In Progress'} ? 'status-inprogress' : 'status-assigned')"
+                                    th:text="${c.status}"></span>
+                            </td>
+                            <td
+                                th:text="${c.submittedAt != null ? #temporals.format(c.submittedAt, 'dd MMM yyyy') : '—'}">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Students -->
+        <div id="admin-students" class="tab-panel" style="display:none;">
+            <div th:if="${#lists.isEmpty(students)}" class="empty-state">
+                <p>No students registered.</p>
+            </div>
+            <div th:unless="${#lists.isEmpty(students)}" class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Name</th>
+                            <th>Register No</th>
+                            <th>Email</th>
+                            <th>Hostel</th>
+                            <th>Floor</th>
+                            <th>Room</th>
+                            <th>Role</th>
+                            <th>Registered On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s, stat : ${students}">
+                            <td th:text="${stat.count}"></td>
+                            <td th:text="${s.studentName}"></td>
+                            <td th:text="${s.registerNumber}"></td>
+                            <td th:text="${s.email}"></td>
+                            <td th:text="${s.hostel}"></td>
+                            <td th:text="${s.floor}"></td>
+                            <td th:text="${s.roomNumber}"></td>
+                            <td><span class="navbar-role badge-student">Student</span></td>
+                            <td th:text="${s.createdAt != null ? #temporals.format(s.createdAt, 'dd MMM yyyy') : '—'}">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Staff -->
+        <div id="admin-staff" class="tab-panel" style="display:none;">
+            <div th:if="${#lists.isEmpty(staff)}" class="empty-state">
+                <p>No maintenance staff registered.</p>
+            </div>
+            <div th:unless="${#lists.isEmpty(staff)}" class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Name</th>
+                            <th>Floor</th>
+                            <th>Login ID</th>
+                            <th>Role</th>
+                            <th>Registered On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s, stat : ${staff}">
+                            <td th:text="${stat.count}"></td>
+                            <td th:text="${s.staffName}"></td>
+                            <td>—</td>
+                            <td th:text="${s.staffId}"></td>
+                            <td><span class="navbar-role badge-staff">Staff</span></td>
+                            <td th:text="${s.createdAt != null ? #temporals.format(s.createdAt, 'dd MMM yyyy') : '—'}">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Wardens -->
+        <div id="admin-wardens" class="tab-panel" style="display:none;">
+            <div th:if="${#lists.isEmpty(wardens)}" class="empty-state">
+                <p>No wardens registered.</p>
+            </div>
+            <div th:unless="${#lists.isEmpty(wardens)}" class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Name</th>
+                            <th>Floor</th>
+                            <th>Login ID</th>
+                            <th>Role</th>
+                            <th>Registered On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="w, stat : ${wardens}">
+                            <td th:text="${stat.count}"></td>
+                            <td th:text="${w.wardenName}"></td>
+                            <td th:text="${w.floor}"></td>
+                            <td th:text="${w.wardenId}"></td>
+                            <td><span class="navbar-role badge-warden">Warden</span></td>
+                            <td th:text="${w.createdAt != null ? #temporals.format(w.createdAt, 'dd MMM yyyy') : '—'}">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Admin Account -->
+        <div id="admin-account" class="tab-panel" style="display:none;">
+            <div th:if="${admin == null}" class="empty-state">
+                <p>Admin account details are not available.</p>
+            </div>
+            <div th:if="${admin != null}" class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Name</th>
+                            <th>Floor</th>
+                            <th>Login ID</th>
+                            <th>Role</th>
+                            <th>Registered On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td th:text="${admin.adminName}"></td>
+                            <td>All Floors</td>
+                            <td th:text="${admin.username}"></td>
+                            <td><span class="navbar-role badge-admin">Admin</span></td>
+                            <td
+                                th:text="${admin.createdAt != null ? #temporals.format(admin.createdAt, 'dd MMM yyyy') : '—'}">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+
+</html>

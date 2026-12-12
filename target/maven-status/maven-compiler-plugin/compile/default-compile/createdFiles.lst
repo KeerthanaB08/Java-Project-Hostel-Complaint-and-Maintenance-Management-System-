@@ -1,0 +1,12 @@
+com\hostel\complaint\controller\StudentController.class
+com\hostel\complaint\controller\AuthController.class
+com\hostel\complaint\controller\StaffController.class
+com\hostel\complaint\controller\WardenController.class
+com\hostel\complaint\dto\StaffRegistrationDto.class
+com\hostel\complaint\HostelComplaintApplication.class
+com\hostel\complaint\dto\AdminRegistrationDto.class
+com\hostel\complaint\controller\HomeController.class
+com\hostel\complaint\controller\AdminController.class
+com\hostel\complaint\dto\ComplaintSubmitDto.class
+com\hostel\complaint\config\SecurityConfig.class
+com\hostel\complaint\controller\ComplaintController.class

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Staff Dashboard – Hostel Complaint Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-brand">🏠 Hostel Complaint Management</div>
+    <div class="navbar-info">
+        <span class="navbar-user">🔧 <span th:text="${staff.staffName}"></span></span>
+        <span class="navbar-role badge-staff">Staff</span>
+        <a th:href="@{/logout}" class="btn btn-sm btn-outline">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}"   class="alert alert-danger"  th:text="${error}"></div>
+
+    <!-- Staff Info Card -->
+    <div class="profile-card">
+        <div class="profile-avatar">🔧</div>
+        <div class="profile-info">
+            <h2 th:text="${staff.staffName}"></h2>
+            <div class="profile-details">
+                <div class="profile-item">
+                    <span class="profile-label">Login Name</span>
+                    <span class="profile-value" th:text="${staff.staffId}"></span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-label">Department</span>
+                    <span class="profile-value" th:text="${staff.category}"></span>
+                </div>
+                <div class="profile-item">
+                    <span class="profile-label">Assigned Complaints</span>
+                    <span class="profile-value" th:text="${#lists.size(complaints)}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-header">
+        <h3>Assigned Complaints — <span th:text="${staff.category}"></span> Department</h3>
+        <small>You can only see complaints assigned to your department.</small>
+    </div>
+
+    <!-- No complaints -->
+    <div th:if="${#lists.isEmpty(complaints)}" class="empty-state">
+        <div class="empty-icon">✅</div>
+        <h4>No complaints assigned</h4>
+        <p>All caught up! No complaints are currently assigned to you.</p>
+    </div>
+
+    <!-- Complaint cards -->
+    <div th:unless="${#lists.isEmpty(complaints)}" class="complaints-grid">
+        <div th:each="c : ${complaints}" class="complaint-card">
+            <div class="complaint-card-header">
+                <span class="complaint-category" th:text="${c.category}"></span>
+                <span class="complaint-priority"
+                      th:classappend="${c.priority == 'High'} ? 'priority-high' : (${c.priority == 'Medium'} ? 'priority-medium' : 'priority-low')"
+                      th:text="${c.priority}"></span>
+            </div>
+
+            <!-- Student info -->
+            <div class="student-info-row">
+                <div class="si-item">
+                    <span class="si-label">Student Name</span>
+                    <span class="si-value" th:text="${c.student.studentName}"></span>
+                </div>
+                <div class="si-item">
+                    <span class="si-label">Student ID</span>
+                    <span class="si-value" th:text="${c.student.registerNumber}"></span>
+                </div>
+                <div class="si-item">
+                    <span class="si-label">Room Number</span>
+                    <span class="si-value" th:text="${c.student.roomNumber}"></span>
+                </div>
+            </div>
+
+            <div class="complaint-card-body">
+                <p class="complaint-desc" th:text="${c.description}"></p>
+                <div class="complaint-meta">
+                    <span>🕐 <span th:text="${#temporals.format(c.submittedAt, 'dd MMM yyyy, hh:mm a')}"></span></span>
+                </div>
+            </div>
+
+            <!-- Status + update form -->
+            <div class="complaint-card-footer">
+                <div class="complaint-status-wrap">
+                    <span class="status-label">Current Status:</span>
+                    <span class="status-badge"
+                          th:classappend="${c.status == 'Resolved'} ? 'status-resolved' : (${c.status == 'In Progress'} ? 'status-inprogress' : 'status-assigned')"
+                          th:text="${c.status}"></span>
+                </div>
+
+                <form th:action="@{'/staff/complaint/' + ${c.id} + '/status'}"
+                      method="post" class="status-update-form">
+                    <select name="status" class="form-control form-control-sm">
+                        <option value="Assigned"    th:selected="${c.status == 'Assigned'}">Assigned</option>
+                        <option value="In Progress" th:selected="${c.status == 'In Progress'}">In Progress</option>
+                        <option value="Resolved"    th:selected="${c.status == 'Resolved'}">Resolved</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
