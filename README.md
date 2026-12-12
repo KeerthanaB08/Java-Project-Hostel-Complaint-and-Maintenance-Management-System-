@@ -115,3 +115,5 @@ Admin/Warden can see ALL complaints and ALL students
 | STUDENT | Own profile, own complaints, submit complaints |
 | STAFF | Only complaints assigned to their department |
 | ADMIN | All students, all complaints, all statuses |
+# Java-Project-Hostel-Complaint-and-Maintenance-Management-System-
+A web-based Hostel Complaint and Maintenance Management System developed using Java, Spring Boot, MySQL, Thymeleaf, HTML, CSS, and JavaScript. It helps students submit complaints and allows staff, wardens, and admins to manage and track maintenance requests efficiently.
