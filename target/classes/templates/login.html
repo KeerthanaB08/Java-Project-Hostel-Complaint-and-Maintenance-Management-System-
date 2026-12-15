@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login – Hostel Complaint Management</title>
+    <title>Login – Hostel Complaint and Maintenance Management System</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" />
 </head>
 
@@ -14,9 +14,19 @@
         <div class="auth-card">
 
             <div class="auth-header">
-                <div class="auth-logo">🏠</div>
-                <h1>Hostel Complaint<br />Management System</h1>
+
+                <!-- Sathyabama University Logo -->
+                <div class="auth-logo">
+                    <img src="https://static.collegedekho.com/media/img/institute/logo/Sathyabama_University.jpeg"
+                        alt="Sathyabama University Logo">
+                </div>
+
+                <h1>Hostel Complaint and<br>Maintenance Management System</h1>
+                <p class="auth-subtitle">
+                    Sathyabama Institute of Science and Technology
+                </p>
                 <p class="auth-subtitle">Sign in to your account</p>
+
             </div>
 
             <div th:if="${param.logout}" class="alert alert-success">
@@ -36,7 +46,7 @@
             <form th:action="@{/login}" method="post" class="auth-form" id="loginForm"
                 onsubmit="return combineLoginKey();">
 
-                <!-- Role selection -->
+                <!-- Role Selection -->
                 <div class="form-group">
                     <label for="loginRole">Login As</label>
                     <select id="loginRole" class="form-control" onchange="updateLoginFields()" required>
@@ -82,8 +92,10 @@
                     <label for="loginName" id="loginNameLabel">
                         Student Register Number
                     </label>
+
                     <input type="text" id="loginName" class="form-control" placeholder="Enter your register number"
                         autocomplete="username" required />
+
                     <small class="form-hint" id="loginHint">
                         Login using your college register number.
                     </small>
@@ -92,17 +104,22 @@
                 <!-- Password -->
                 <div class="form-group">
                     <label for="password">Password</label>
+
                     <div class="input-icon-wrap">
                         <input type="password" id="password" name="password" class="form-control"
                             placeholder="Enter your password" autocomplete="current-password" required />
-                        <span class="toggle-password" onclick="togglePassword('password', this)">👁</span>
+
+                        <span class="toggle-password" onclick="togglePassword('password', this)">
+                            👁
+                        </span>
                     </div>
+
                     <small class="form-hint" id="passwordHint">
                         Enter your student password.
                     </small>
                 </div>
 
-                <!-- Hidden login fields -->
+                <!-- Hidden Login Fields -->
                 <input type="hidden" id="username" name="username" />
                 <input type="hidden" id="wardenNameValue" name="wardenName" />
 
