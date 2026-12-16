@@ -67,19 +67,18 @@ public class AdminStaffDataInitializer implements CommandLineRunner {
             String staffName,
             String category) {
 
-        if (!staffRepository.existsByStaffId(staffId)) {
+        MaintenanceStaff staff = staffRepository
+                .findByStaffId(staffId)
+                .orElseGet(MaintenanceStaff::new);
 
-            MaintenanceStaff staff = new MaintenanceStaff();
+        staff.setStaffId(staffId);
+        staff.setStaffName(staffName);
+        staff.setCategory(category);
+        staff.setPassword(passwordEncoder.encode("staff01"));
+        staff.setRole("STAFF");
 
-            staff.setStaffId(staffId);
-            staff.setStaffName(staffName);
-            staff.setCategory(category);
-            staff.setPassword(passwordEncoder.encode("staff01"));
-            staff.setRole("STAFF");
+        staffRepository.save(staff);
 
-            staffRepository.save(staff);
-
-            System.out.println("Staff account created: " + staffId);
-        }
+        System.out.println("Staff account initialized: " + staffId);
     }
 }
