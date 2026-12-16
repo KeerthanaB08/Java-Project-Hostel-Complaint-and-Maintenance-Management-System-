@@ -1,0 +1,10 @@
+
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "https://java-project-hostel-complaint-and-4ikp.onrender.com/$1"
+    }
+  ]
+}
